@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推箱子</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        color: white;
+        font-family: Arial;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+
+    h1 {
+        color: #00ff88;
+    }
+
+    canvas {
+        border: 3px solid #00ff88;
+        background: #222;
+        margin-top: 10px;
+    }
+
+    .info {
+        margin-top: 10px;
+        color: #aaa;
+    }
+</style>
+</head>
+<body>
+
+<h1>📦 推箱子</h1>
+<canvas id="game" width="500" height="500"></canvas>
+<div class="info">方向键 / WASD 移动 ｜ R 重开</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const TILE = 50;
+
+// 地图定义
+// # 墙
+// . 地板
+// P 玩家
+// B 箱子
+// T 目标
+
+const level = [
+    "##########",
+    "#........#",
+    "#..B.....#",
+    "#..T.....#",
+    "#....P...#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "#........#",
+    "##########"
+];
+
+let map, player, boxes, targets;
+
+function init() {
+    map = [];
+    boxes = [];
+    targets = [];
+
+    for (let y = 0; y < level.length; y++) {
+        map[y] = [];
+
+        for (let x = 0; x < level[y].length; x++) {
+            const cell = level[y][x];
+
+            if (cell === "P") {
+                player = {x, y};
+                map[y][x] = ".";
+            } else if (cell === "B") {
+                boxes.push({x, y});
+                map[y][x] = ".";
+            } else if (cell === "T") {
+                targets.push({x, y});
+                map[y][x] = ".";
+            } else {
+                map[y][x] = cell;
+            }
+        }
+    }
+
+    draw();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+
+            // 墙
+            if (map[y][x] === "#") {
+                ctx.fillStyle = "#555";
+                ctx.fillRect(x*TILE, y*TILE, TILE, TILE);
+            } else {
+                ctx.fillStyle = "#333";
+                ctx.fillRect(x*TILE, y*TILE, TILE, TILE);
+            }
+
+            ctx.strokeStyle = "#222";
+            ctx.strokeRect(x*TILE, y*TILE, TILE, TILE);
+        }
+    }
+
+    // 目标
+    for (let t of targets) {
+        ctx.fillStyle = "#ff4444";
+        ctx.beginPath();
+        ctx.arc(
+            t.x*TILE + TILE/2,
+            t.y*TILE + TILE/2,
+            10,
+            0,
+            Math.PI*2
+        );
+        ctx.fill();
+    }
+
+    // 箱子
+    for (let b of boxes) {
+        ctx.fillStyle = "#ffaa00";
+        ctx.fillRect(
+            b.x*TILE+5,
+            b.y*TILE+5,
+            TILE-10,
+            TILE-10
+        );
+    }
+
+    // 玩家
+    ctx.fillStyle = "#00ff88";
+    ctx.beginPath();
+    ctx.arc(
+        player.x*TILE + TILE/2,
+        player.y*TILE + TILE/2,
+        18,
+        0,
+        Math.PI*2
+    );
+    ctx.fill();
+}
+
+function boxAt(x, y) {
+    return boxes.find(b => b.x === x && b.y === y);
+}
+
+function isWall(x, y) {
+    return map[y][x] === "#";
+}
+
+function move(dx, dy) {
+    const nx = player.x + dx;
+    const ny = player.y + dy;
+
+    if (isWall(nx, ny)) return;
+
+    const box = boxAt(nx, ny);
+
+    if (box) {
+        const bx = nx + dx;
+        const by = ny + dy;
+
+        if (isWall(bx, by) || boxAt(bx, by)) return;
+
+        box.x = bx;
+        box.y = by;
+    }
+
+    player.x = nx;
+    player.y = ny;
+
+    checkWin();
+    draw();
+}
+
+function checkWin() {
+    const win = targets.every(t =>
+        boxAt(t.x, t.y)
+    );
+
+    if (win) {
+        setTimeout(() => {
+            alert("🎉 过关！");
+        }, 100);
+    }
+}
+
+document.addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+
+    if (key === "arrowup" || key === "w") move(0,-1);
+    if (key === "arrowdown" || key === "s") move(0,1);
+    if (key === "arrowleft" || key === "a") move(-1,0);
+    if (key === "arrowright" || key === "d") move(1,0);
+
+    if (key === "r") init();
+});
+
+init();
+</script>
+
+</body>
+</html>

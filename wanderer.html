@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wanderer</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:white;
+}
+canvas{
+    display:block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="screen"></canvas>
+
+<script>
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+
+const SIZE = 50;
+const SPEED = 4;
+const MAX_CUBES = 100;
+const SPAWN_PROTECT = 8;
+
+let cubes = [];
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+function randomColor(){
+    return `hsl(${Math.random()*360}, 100%, 50%)`;
+}
+
+function createCube(x,y,vx,vy){
+    return {
+        x,
+        y,
+        vx,
+        vy,
+        color:"#000",
+        protect:SPAWN_PROTECT
+    };
+}
+
+function randomDir(){
+    return Math.random() > 0.5 ? SPEED : -SPEED;
+}
+
+function collide(a,b){
+
+let dx = (a.x + SIZE/2) - (b.x + SIZE/2);
+let dy = (a.y + SIZE/2) - (b.y + SIZE/2);
+
+let distance = Math.sqrt(dx*dx + dy*dy);
+
+return distance < SIZE;
+}
+function spawnCubeNear(parent){
+
+    let angle = Math.random() * Math.PI * 2;
+    let distance = SIZE * 2;
+
+    let nx = parent.x + Math.cos(angle) * distance;
+    let ny = parent.y + Math.sin(angle) * distance;
+
+    nx = Math.max(0, Math.min(nx, canvas.width - SIZE));
+    ny = Math.max(0, Math.min(ny, canvas.height - SIZE));
+
+    let vx = Math.cos(angle) * SPEED;
+    let vy = Math.sin(angle) * SPEED;
+
+    let cube = createCube(nx, ny, vx, vy);
+    cube.color = randomColor();
+
+    cubes.push(cube);
+}
+
+cubes.push(createCube(100,100,randomDir(),randomDir()));
+
+function update(){
+
+    for(let cube of cubes){
+
+        cube.x += cube.vx;
+        cube.y += cube.vy;
+
+        if(cube.protect > 0){
+            cube.protect--;
+        }
+
+        let bounced = false;
+
+        if(cube.x <= 0){
+            cube.x = 0;
+            cube.vx *= -1;
+            bounced = true;
+        }
+        else if(cube.x + SIZE >= canvas.width){
+            cube.x = canvas.width - SIZE;
+            cube.vx *= -1;
+            bounced = true;
+        }
+
+        if(cube.y <= 0){
+            cube.y = 0;
+            cube.vy *= -1;
+            bounced = true;
+        }
+        else if(cube.y + SIZE >= canvas.height){
+            cube.y = canvas.height - SIZE;
+            cube.vy *= -1;
+            bounced = true;
+        }
+
+        if(bounced){
+            cube.color = randomColor();
+
+            if(cubes.length < MAX_CUBES){
+                spawnCubeNear(cube);
+            }
+        }
+    }
+
+    let remove = new Set();
+
+    for(let i=0;i<cubes.length;i++){
+        for(let j=i+1;j<cubes.length;j++){
+
+            let a = cubes[i];
+            let b = cubes[j];
+
+            if(a.protect || b.protect) continue;
+
+            if(collide(a,b)){
+
+                let tempVx = a.vx;
+                let tempVy = a.vy;
+
+                a.vx = b.vx;
+                a.vy = b.vy;
+
+                b.vx = tempVx;
+                b.vy = tempVy;
+
+                if(a.color === b.color){
+                    remove.add(i);
+                    remove.add(j);
+                }
+                if(Math.random() < 0.5){
+                 b.color = a.color;
+    }
+            }
+        }
+    }
+
+    cubes = cubes.filter((_,i)=>!remove.has(i));
+
+    if(cubes.length === 0){
+        cubes.push(createCube(
+            Math.random()*(canvas.width-SIZE),
+            Math.random()*(canvas.height-SIZE),
+            randomDir(),
+            randomDir()
+        ));
+    }
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+for(let cube of cubes){
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cube.x + SIZE/2,
+        cube.y + SIZE/2,
+        SIZE/2,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = cube.color;
+    ctx.fill();
+}
+}
+function loop(){
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>

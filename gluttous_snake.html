@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>贪吃蛇</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #111;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        flex-direction: column;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+        color: #00ff88;
+    }
+
+    .info {
+        margin-bottom: 15px;
+        font-size: 20px;
+    }
+
+    canvas {
+        border: 3px solid #00ff88;
+        background: #1a1a1a;
+        box-shadow: 0 0 20px rgba(0,255,136,0.3);
+    }
+
+    .tip {
+        margin-top: 15px;
+        color: #aaa;
+    }
+</style>
+</head>
+<body>
+
+<h1>🐍 贪吃蛇</h1>
+<div class="info">分数: <span id="score">0</span></div>
+<canvas id="game" width="500" height="500"></canvas>
+<div class="tip">方向键 / WASD 控制 ｜ 空格重新开始</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+
+const gridSize = 25;
+const tileCount = canvas.width / gridSize;
+
+let snake, dx, dy, food, score, gameOver;
+
+function init() {
+    snake = [{x: 10, y: 10}];
+    dx = 1;
+    dy = 0;
+    score = 0;
+    gameOver = false;
+    scoreEl.textContent = score;
+    spawnFood();
+}
+
+function spawnFood() {
+    food = {
+        x: Math.floor(Math.random() * tileCount),
+        y: Math.floor(Math.random() * tileCount)
+    };
+
+    for (let segment of snake) {
+        if (segment.x === food.x && segment.y === food.y) {
+            spawnFood();
+        }
+    }
+}
+
+function drawGrid() {
+    ctx.strokeStyle = "#222";
+    for (let i = 0; i < tileCount; i++) {
+        for (let j = 0; j < tileCount; j++) {
+            ctx.strokeRect(i * gridSize, j * gridSize, gridSize, gridSize);
+        }
+    }
+}
+
+function drawSnake() {
+    snake.forEach((segment, index) => {
+        ctx.fillStyle = `hsl(${140 - index * 4}, 100%, 50%)`;
+        ctx.fillRect(
+            segment.x * gridSize,
+            segment.y * gridSize,
+            gridSize - 2,
+            gridSize - 2
+        );
+    });
+}
+
+function drawFood() {
+    ctx.fillStyle = "#ff4444";
+    ctx.beginPath();
+    ctx.arc(
+        food.x * gridSize + gridSize / 2,
+        food.y * gridSize + gridSize / 2,
+        gridSize / 2.5,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+}
+
+function update() {
+    if (gameOver) return;
+
+    const head = {
+        x: snake[0].x + dx,
+        y: snake[0].y + dy
+    };
+
+    // 撞墙
+    if (
+        head.x < 0 ||
+        head.x >= tileCount ||
+        head.y < 0 ||
+        head.y >= tileCount
+    ) {
+        endGame();
+        return;
+    }
+
+    // 撞自己
+    for (let segment of snake) {
+        if (head.x === segment.x && head.y === segment.y) {
+            endGame();
+            return;
+        }
+    }
+
+    snake.unshift(head);
+
+    // 吃食物
+    if (head.x === food.x && head.y === food.y) {
+        score++;
+        scoreEl.textContent = score;
+        spawnFood();
+    } else {
+        snake.pop();
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawGrid();
+    drawFood();
+    drawSnake();
+
+    if (gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "40px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("游戏结束", canvas.width / 2, canvas.height / 2);
+
+        ctx.font = "20px Arial";
+        ctx.fillText(
+            "按空格重新开始",
+            canvas.width / 2,
+            canvas.height / 2 + 40
+        );
+    }
+}
+
+function gameLoop() {
+    update();
+    draw();
+}
+
+function endGame() {
+    gameOver = true;
+}
+
+document.addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+
+    if ((key === "arrowup" || key === "w") && dy !== 1) {
+        dx = 0; dy = -1;
+    }
+    if ((key === "arrowdown" || key === "s") && dy !== -1) {
+        dx = 0; dy = 1;
+    }
+    if ((key === "arrowleft" || key === "a") && dx !== 1) {
+        dx = -1; dy = 0;
+    }
+    if ((key === "arrowright" || key === "d") && dx !== -1) {
+        dx = 1; dy = 0;
+    }
+
+    if (key === " ") {
+        init();
+    }
+});
+
+init();
+setInterval(gameLoop, 120);
+</script>
+
+</body>
+</html>

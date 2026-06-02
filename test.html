@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TRAP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0a;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: 'Share Tech Mono', monospace;
+    touch-action: none;
+  }
+
+  #hud {
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 32px;
+    opacity: 0.6;
+  }
+
+  canvas {
+    display: block;
+    border: 1px solid #222;
+    image-rendering: pixelated;
+  }
+
+  #controls {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+  }
+
+  button {
+    width: 64px;
+    height: 64px;
+    border: 1px solid #333;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    transition: background 0.1s;
+  }
+
+  button:active { background: rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <span>TRAP</span>
+  <span id="hud-traps">TRAPS: 0</span>
+  <span id="hud-hint"></span>
+</div>
+
+<canvas id="game" width="900" height="420"></canvas>
+
+<div id="controls">
+  <button id="btn-left">←</button>
+  <button id="btn-jump">↑</button>
+  <button id="btn-right">→</button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+const GRAVITY = 0.65;
+const GROUND_Y = 370;
+
+let player, keys, dead, win, trapCount, camera;
+let groundSegs, spikes, fallingBlocks, fakePlatforms, crusher;
+
+function init() {
+  player = { x: 60, y: GROUND_Y - 22, w: 18, h: 22, vx: 0, vy: 0, grounded: false, trail: [] };
+  keys = {};
+  dead = false;
+  win = false;
+  trapCount = 0;
+  camera = { x: 0 };
+
+  // Ground segments (world is 2800px wide)
+  groundSegs = [
+    { x: 0,    y: GROUND_Y, w: 600,  h: 18 },
+    { x: 660,  y: GROUND_Y, w: 300,  h: 18 },  // gap at 600–660 (collapse trap)
+    { x: 1000, y: GROUND_Y, w: 340,  h: 18 },
+    { x: 1380, y: GROUND_Y, w: 600,  h: 18 },
+    { x: 2020, y: GROUND_Y, w: 780,  h: 18 },
+
+    // Elevated platforms
+    { x: 340,  y: GROUND_Y - 90,  w: 120, h: 14 },
+    { x: 780,  y: GROUND_Y - 80,  w: 100, h: 14 },
+    { x: 1100, y: GROUND_Y - 100, w: 100, h: 14 },
+    { x: 1500, y: GROUND_Y - 90,  w: 120, h: 14 },
+    { x: 1700, y: GROUND_Y - 150, w: 100, h: 14 },
+    { x: 1900, y: GROUND_Y - 90,  w: 100, h: 14 },
+    { x: 2200, y: GROUND_Y - 110, w: 140, h: 14 },
+    { x: 2500, y: GROUND_Y - 90,  w: 120, h: 14 },
+  ];
+
+  // TRAP 1: Collapse — two ground segments that vanish when player crosses x=580
+  groundSegs._collapseTriggered = false;
+
+  // TRAP 2: Spike traps (pop up when player is within range)
+  spikes = [
+    { x: 820,  y: GROUND_Y - 16, w: 30, h: 16, active: false, triggerX: 880,  triggered: false },
+    { x: 1080, y: GROUND_Y - 16, w: 30, h: 16, active: false, triggerX: 1130, triggered: false },
+    { x: 1600, y: GROUND_Y - 16, w: 30, h: 16, active: false, triggerX: 1650, triggered: false },
+    { x: 2100, y: GROUND_Y - 16, w: 30, h: 16, active: false, triggerX: 2150, triggered: false },
+  ];
+
+  // TRAP 3: Falling ceiling blocks
+  fallingBlocks = [
+    { x: 1120, startY: 60,  y: 60,  w: 28, h: 28, falling: false, triggerX: 1100, speed: 0, landed: false },
+    { x: 1450, startY: 80,  y: 80,  w: 28, h: 28, falling: false, triggerX: 1430, speed: 0, landed: false },
+    { x: 2250, startY: 50,  y: 50,  w: 28, h: 28, falling: false, triggerX: 2220, speed: 0, landed: false },
+    { x: 2400, startY: 70,  y: 70,  w: 28, h: 28, falling: false, triggerX: 2370, speed: 0, landed: false },
+  ];
+
+  // TRAP 4: Fake platforms (disappear on touch)
+  fakePlatforms = [
+    { x: 1250, y: GROUND_Y - 90,  w: 100, h: 14, alive: true, flash: 0 },
+    { x: 1750, y: GROUND_Y - 200, w: 100, h: 14, alive: true, flash: 0 },
+    { x: 2300, y: GROUND_Y - 140, w: 120, h: 14, alive: true, flash: 0 },
+  ];
+
+  // TRAP 5: Crusher wall (starts chasing once player passes x=2050)
+  crusher = { x: -80, y: 0, w: 50, h: H, active: false, speed: 2.2 };
+
+  document.getElementById("hud-hint").textContent = "";
+}
+
+// Input
+document.addEventListener("keydown", e => {
+  keys[e.key] = true;
+  if ((e.key === " " || e.key === "w" || e.key === "ArrowUp") && player.grounded) {
+    player.vy = -14.5;
+  }
+  if (dead || win) { init(); return; }
+});
+document.addEventListener("keyup", e => { keys[e.key] = false; });
+
+function pressKey(k) { keys[k] = true; }
+function releaseKey(k) { keys[k] = false; }
+
+document.getElementById("btn-left").addEventListener("touchstart",  e => { e.preventDefault(); pressKey("a"); });
+document.getElementById("btn-left").addEventListener("touchend",    e => { e.preventDefault(); releaseKey("a"); });
+document.getElementById("btn-right").addEventListener("touchstart", e => { e.preventDefault(); pressKey("d"); });
+document.getElementById("btn-right").addEventListener("touchend",   e => { e.preventDefault(); releaseKey("d"); });
+document.getElementById("btn-jump").addEventListener("touchstart",  e => { e.preventDefault(); if (player.grounded) player.vy = -14.5; });
+
+// Also handle click for desktop
+document.getElementById("btn-left").addEventListener("mousedown",  () => pressKey("a"));
+document.getElementById("btn-left").addEventListener("mouseup",    () => releaseKey("a"));
+document.getElementById("btn-right").addEventListener("mousedown", () => pressKey("d"));
+document.getElementById("btn-right").addEventListener("mouseup",   () => releaseKey("d"));
+document.getElementById("btn-jump").addEventListener("mousedown",  () => { if (player.grounded) player.vy = -14.5; });
+
+function rectOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function landOn(p, g) {
+  return p.x + p.w > g.x &&
+         p.x < g.x + g.w &&
+         p.y + p.h >= g.y &&
+         p.y + p.h <= g.y + 22 &&
+         p.vy >= 0;
+}
+
+function update() {
+  if (dead || win) return;
+
+  // Movement
+  if (keys["d"] || keys["ArrowRight"]) player.vx = 4.5;
+  else if (keys["a"] || keys["ArrowLeft"]) player.vx = -4.5;
+  else player.vx = 0;
+
+  player.x += player.vx;
+  player.vy += GRAVITY;
+  player.y += player.vy;
+  player.grounded = false;
+
+  // Trail
+  player.trail.push({ x: player.x + player.w / 2, y: player.y + player.h / 2 });
+  if (player.trail.length > 8) player.trail.shift();
+
+  // --- TRAP 1: COLLAPSE ---
+  if (player.x > 580 && !groundSegs._collapseTriggered) {
+    groundSegs._collapseTriggered = true;
+    groundSegs[0] = { x: 0, y: GROUND_Y, w: 520, h: 18 };
+    groundSegs[1] = { x: 710, y: GROUND_Y, w: 250, h: 18 };
+    trapCount++;
+    showHint("THE FLOOR LIES");
+  }
+
+  // Ground collision
+  for (let g of groundSegs) {
+    if (landOn(player, g)) {
+      player.y = g.y - player.h;
+      player.vy = 0;
+      player.grounded = true;
+    }
+    // side walls
+    if (rectOverlap(player, g)) {
+      if (player.x + player.w > g.x && player.x < g.x && player.vx > 0) {
+        player.x = g.x - player.w; player.vx = 0;
+      }
+      if (player.x < g.x + g.w && player.x + player.w > g.x + g.w && player.vx < 0) {
+        player.x = g.x + g.w; player.vx = 0;
+      }
+    }
+  }
+
+  // --- TRAP 2: SPIKES ---
+  for (let s of spikes) {
+    if (!s.triggered && player.x + player.w > s.triggerX - 60 && player.x < s.triggerX + 60) {
+      s.triggered = true;
+      s.active = true;
+      trapCount++;
+      showHint("WATCH YOUR STEP");
+    }
+    if (s.active && rectOverlap(player, { x: s.x + 4, y: s.y, w: s.w - 8, h: s.h })) {
+      dead = true;
+    }
+  }
+
+  // --- TRAP 3: FALLING BLOCKS ---
+  for (let b of fallingBlocks) {
+    if (!b.falling && !b.landed && player.x + player.w > b.triggerX && player.x < b.triggerX + 60) {
+      b.falling = true;
+      trapCount++;
+      showHint("ABOVE YOU");
+    }
+    if (b.falling && !b.landed) {
+      b.speed += 0.7;
+      b.y += b.speed;
+      const floorY = GROUND_Y - b.h;
+      if (b.y >= floorY) { b.y = floorY; b.landed = true; b.falling = false; }
+    }
+    if (!b.landed || b.falling) {
+      if (rectOverlap(player, b)) dead = true;
+    }
+  }
+
+  // --- TRAP 4: FAKE PLATFORMS ---
+  for (let fp of fakePlatforms) {
+    if (!fp.alive) continue;
+    if (landOn(player, fp)) {
+      player.y = fp.y - player.h;
+      player.vy = 0;
+      player.grounded = true;
+      fp.flash++;
+      if (fp.flash > 6) {
+        fp.alive = false;
+        trapCount++;
+        showHint("TRUST NOTHING");
+      }
+    }
+  }
+
+  // --- TRAP 5: CRUSHER ---
+  if (player.x > 2050 && !crusher.active) {
+    crusher.active = true;
+    crusher.x = camera.x - 40;
+    trapCount++;
+    showHint("RUN.");
+  }
+  if (crusher.active) {
+    crusher.x += crusher.speed;
+    if (rectOverlap(player, crusher)) dead = true;
+  }
+
+  // Clamp player left
+  if (player.x < 0) player.x = 0;
+
+  // Fall death
+  if (player.y > H + 60) dead = true;
+
+  // Win door
+  const door = { x: 2710, y: GROUND_Y - 70, w: 38, h: 70 };
+  if (rectOverlap(player, door)) win = true;
+
+  // Smooth camera
+  const targetCam = player.x - W * 0.3;
+  camera.x += (targetCam - camera.x) * 0.12;
+  camera.x = Math.max(0, Math.min(camera.x, 2800 - W));
+
+  document.getElementById("hud-traps").textContent = "TRAPS: " + trapCount;
+}
+
+let hintTimer = 0;
+function showHint(msg) {
+  document.getElementById("hud-hint").textContent = msg;
+  hintTimer = 180;
+}
+
+// ---- DRAW ----
+
+function drawBackground() {
+  ctx.fillStyle = "#0d0d0d";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid lines
+  ctx.strokeStyle = "rgba(255,255,255,0.025)";
+  ctx.lineWidth = 0.5;
+  const spacing = 60;
+  for (let x = ((-camera.x) % spacing + spacing) % spacing; x < W; x += spacing) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += spacing) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+function wx(worldX) { return worldX - camera.x; }
+
+function drawGround() {
+  ctx.fillStyle = "#fff";
+  for (let g of groundSegs) {
+    const sx = wx(g.x);
+    if (sx > W || sx + g.w < 0) continue;
+    ctx.fillRect(sx, g.y, g.w, g.h);
+    // edge glow line
+    ctx.fillStyle = "rgba(255,255,255,0.4)";
+    ctx.fillRect(sx, g.y, g.w, 1);
+    ctx.fillStyle = "#fff";
+  }
+}
+
+function drawSpikes() {
+  for (let s of spikes) {
+    if (!s.active) continue;
+    const sx = wx(s.x);
+    if (sx > W || sx + s.w < 0) continue;
+    ctx.fillStyle = "#ff3333";
+    const count = 4;
+    const tw = s.w / count;
+    for (let i = 0; i < count; i++) {
+      ctx.beginPath();
+      ctx.moveTo(sx + i * tw, s.y + s.h);
+      ctx.lineTo(sx + i * tw + tw / 2, s.y);
+      ctx.lineTo(sx + (i + 1) * tw, s.y + s.h);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function drawFallingBlocks() {
+  for (let b of fallingBlocks) {
+    const sx = wx(b.x);
+    if (sx > W || sx + b.w < 0) continue;
+    const alpha = b.landed ? 0.5 : 1;
+    ctx.fillStyle = `rgba(255, 80, 0, ${alpha})`;
+    ctx.fillRect(sx, b.y, b.w, b.h);
+    // cracks if landed
+    if (b.landed) {
+      ctx.strokeStyle = "#0d0d0d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx + b.w / 2, b.y);
+      ctx.lineTo(sx + 4, b.y + b.h);
+      ctx.moveTo(sx + b.w * 0.7, b.y);
+      ctx.lineTo(sx + b.w - 4, b.y + b.h);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawFakePlatforms() {
+  for (let fp of fakePlatforms) {
+    if (!fp.alive) continue;
+    const sx = wx(fp.x);
+    if (sx > W || sx + fp.w < 0) continue;
+    const flicker = fp.flash > 2 ? Math.random() > 0.4 : true;
+    if (!flicker) continue;
+    ctx.fillStyle = fp.flash > 2 ? "#888" : "#fff";
+    ctx.fillRect(sx, fp.y, fp.w, fp.h);
+    // dashed pattern to hint "fake"
+    ctx.fillStyle = "#0d0d0d";
+    for (let i = 0; i < fp.w; i += 12) {
+      ctx.fillRect(sx + i, fp.y + 4, 6, 6);
+    }
+  }
+}
+
+function drawCrusher() {
+  if (!crusher.active) return;
+  const sx = wx(crusher.x);
+  ctx.fillStyle = "#ff0055";
+  ctx.fillRect(sx, 0, crusher.w, H);
+  // teeth on right edge
+  ctx.fillStyle = "#cc0044";
+  const th = 20;
+  for (let y = 0; y < H; y += th * 2) {
+    ctx.beginPath();
+    ctx.moveTo(sx + crusher.w, y);
+    ctx.lineTo(sx + crusher.w + 10, y + th / 2);
+    ctx.lineTo(sx + crusher.w, y + th);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawDoor() {
+  const door = { x: 2710, y: GROUND_Y - 70, w: 38, h: 70 };
+  const sx = wx(door.x);
+  if (sx > W || sx + door.w < 0) return;
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(sx, door.y, door.w, door.h);
+  ctx.beginPath();
+  ctx.arc(sx + door.w - 9, door.y + door.h / 2, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  // label above
+  ctx.font = "9px 'Share Tech Mono'";
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillText("EXIT", sx + 4, door.y - 5);
+}
+
+function drawPlayer() {
+  // Trail
+  for (let i = 0; i < player.trail.length; i++) {
+    const t = player.trail[i];
+    const a = (i / player.trail.length) * 0.18;
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    const r = 4 * (i / player.trail.length);
+    ctx.fillRect(wx(t.x) - r / 2, t.y - r / 2, r, r);
+  }
+  // Player square
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(wx(player.x), player.y, player.w, player.h);
+  // Eyes
+  ctx.fillStyle = "#0d0d0d";
+  ctx.fillRect(wx(player.x) + 4, player.y + 5, 3, 3);
+  ctx.fillRect(wx(player.x) + 11, player.y + 5, 3, 3);
+}
+
+function drawDeathScreen() {
+  ctx.fillStyle = "rgba(255, 0, 50, 0.08)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = "bold 36px 'Share Tech Mono'";
+  ctx.fillStyle = "#ff1144";
+  ctx.textAlign = "center";
+  ctx.fillText("YOU DIED", W / 2, H / 2 - 12);
+  ctx.font = "13px 'Share Tech Mono'";
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillText("press any key to retry", W / 2, H / 2 + 20);
+  ctx.textAlign = "left";
+}
+
+function drawWinScreen() {
+  ctx.fillStyle = "rgba(0,0,0,0.85)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = "bold 36px 'Share Tech Mono'";
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.fillText("YOU ESCAPED", W / 2, H / 2 - 20);
+  ctx.font = "14px 'Share Tech Mono'";
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillText("traps survived: " + trapCount, W / 2, H / 2 + 16);
+  ctx.fillText("press any key to play again", W / 2, H / 2 + 44);
+  ctx.textAlign = "left";
+}
+
+// Hint timer
+function tickHint() {
+  if (hintTimer > 0) {
+    hintTimer--;
+    if (hintTimer === 0) document.getElementById("hud-hint").textContent = "";
+  }
+}
+
+function draw() {
+  drawBackground();
+  ctx.save();
+
+  drawCrusher();
+  drawGround();
+  drawFakePlatforms();
+  drawSpikes();
+  drawFallingBlocks();
+  drawDoor();
+  drawPlayer();
+
+  ctx.restore();
+
+  if (dead) drawDeathScreen();
+  if (win) drawWinScreen();
+}
+
+function loop() {
+  update();
+  tickHint();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+init();
+loop();
+</script>
+</body>
+</html>
