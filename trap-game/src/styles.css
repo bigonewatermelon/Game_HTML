@@ -1,0 +1,145 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0a0a0a;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(98px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  font-family: Consolas, "Courier New", monospace;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#hud {
+  color: #fff;
+  width: min(900px, calc(100vw - 16px));
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 1.35;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  opacity: 0.6;
+}
+
+#hud-hint.hud-hint-hidden {
+  visibility: hidden;
+}
+
+#game-shell {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 156px);
+}
+
+#screen-hint {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  max-width: min(760px, 86vw);
+  color: #fff;
+  font-size: clamp(28px, 8vw, 54px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.45), 0 0 4px #000;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  white-space: normal;
+}
+
+canvas {
+  display: block;
+  border: 1px solid #222;
+  image-rendering: pixelated;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 156px);
+  width: auto;
+  height: auto;
+}
+
+#controls {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.control-group {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+button {
+  width: clamp(52px, 14vw, 72px);
+  height: clamp(52px, 14vw, 72px);
+  border: 1px solid #333;
+  background: rgba(255, 255, 255, 0.075);
+  border-radius: 50%;
+  color: #fff;
+  font-size: clamp(18px, 5vw, 24px);
+  cursor: pointer;
+  font-family: Consolas, "Courier New", monospace;
+  transition: background 0.1s;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 760px) {
+  body {
+    justify-content: flex-start;
+    padding-bottom: max(94px, env(safe-area-inset-bottom));
+  }
+
+  #hud {
+    font-size: 10px;
+    gap: 4px 12px;
+    margin-bottom: 6px;
+  }
+
+  #game-shell,
+  canvas {
+    max-height: calc(100dvh - 132px);
+  }
+
+  .control-group {
+    gap: 8px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  #controls {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}

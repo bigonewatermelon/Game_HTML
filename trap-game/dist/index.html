@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>David'Game</title>
+  <script type="module" crossorigin src="./assets/index-CoBOL4r-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CaXGm9ol.css">
+</head>
+<body>
+  <div id="hud">
+    <span>David'Game</span>
+    <span>R: RESTART</span>
+    <span>N: NEXT LEVEL</span>
+    <span id="hud-level">LEVEL: 1</span>
+    <span id="hud-traps">TRAPS: 0</span>
+    <span id="hud-hint"></span>
+  </div>
+
+  <div id="game-shell">
+    <canvas id="game" width="900" height="420"></canvas>
+    <div id="screen-hint" aria-live="polite"></div>
+  </div>
+
+  <div id="controls" aria-label="Game controls">
+    <div class="control-group" aria-label="Movement">
+      <button id="btn-left" type="button" aria-label="Move left">&larr;</button>
+      <button id="btn-right" type="button" aria-label="Move right">&rarr;</button>
+    </div>
+    <div class="control-group" aria-label="Actions">
+      <button id="btn-jump" type="button" aria-label="Jump">&uarr;</button>
+      <button id="btn-restart" type="button" aria-label="Restart">R</button>
+      <button id="btn-next" type="button" aria-label="Next level">N</button>
+    </div>
+  </div>
+
+</body>
+</html>

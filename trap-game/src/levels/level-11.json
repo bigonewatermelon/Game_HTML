@@ -1,0 +1,105 @@
+{
+  "name": "LEVEL 3-2 - FALSE SPRING",
+  "label": "3-2",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "same room, worse rules",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 455,
+    "y": 368
+  },
+  "exit": {
+    "x": 250,
+    "y": 42,
+    "w": 38,
+    "h": 70
+  },
+  "fakeExit": {
+    "hint": "NOPE",
+    "instant": true,
+    "spikeGroundOnTouch": true,
+    "addGroundsOnTouch": [
+      {
+        "x": 441,
+        "y": 245,
+        "w": 18,
+        "h": 14,
+        "dartOnTouch": {
+          "x": 0,
+          "y": 232,
+          "w": 16,
+          "h": 8,
+          "speed": 5.4,
+          "direction": "right",
+          "hint": "MOVE",
+          "afterDisappear": {
+            "hint": "RIDE IT",
+            "movingPlatform": {
+              "x": 0,
+              "y": 232,
+              "w": 74,
+              "h": 12,
+              "awayX": 790,
+              "awaySpeed": 2.8,
+              "returnSpeed": 0.8,
+              "triggered": true,
+              "state": "away"
+            }
+          }
+        },
+        "exitOnTouch": {
+          "x": 790,
+          "y": 174,
+          "w": 38,
+          "h": 70
+        }
+      }
+    ]
+  },
+  "grounds": [
+    { "x": 0, "y": 390, "w": 900, "h": 24 }
+  ],
+  "springs": [
+    {
+      "x": 245,
+      "y": 382,
+      "w": 52,
+      "h": 12,
+      "bounce": 23.5
+    }
+  ],
+  "buttons": [
+    {
+      "id": "spike-ceiling",
+      "x": 685,
+      "y": 378,
+      "w": 56,
+      "h": 12,
+      "hint": "LOOK UP",
+      "ceilingSpikes": {
+        "x": 0,
+        "y": 24,
+        "w": 900,
+        "h": 16,
+        "spikeWidth": 24
+      }
+    }
+  ],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

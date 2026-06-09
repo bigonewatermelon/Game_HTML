@@ -2,26 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TRAP</title>
-  <link rel="stylesheet" href="./styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>David'Game</title>
 </head>
 <body>
   <div id="hud">
-    <span>TRAP</span>
+    <span>David'Game</span>
+    <span>R: RESTART</span>
+    <span>N: NEXT LEVEL</span>
     <span id="hud-level">LEVEL: 1</span>
     <span id="hud-traps">TRAPS: 0</span>
     <span id="hud-hint"></span>
   </div>
 
-  <canvas id="game" width="900" height="420"></canvas>
-
-  <div id="controls" aria-label="Game controls">
-    <button id="btn-left" type="button" aria-label="Move left">&larr;</button>
-    <button id="btn-jump" type="button" aria-label="Jump">&uarr;</button>
-    <button id="btn-right" type="button" aria-label="Move right">&rarr;</button>
+  <div id="game-shell">
+    <canvas id="game" width="900" height="420"></canvas>
+    <div id="screen-hint" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./src/main.js"></script>
+  <div id="controls" aria-label="Game controls">
+    <div class="control-group" aria-label="Movement">
+      <button id="btn-left" type="button" aria-label="Move left">&larr;</button>
+      <button id="btn-right" type="button" aria-label="Move right">&rarr;</button>
+    </div>
+    <div class="control-group" aria-label="Actions">
+      <button id="btn-jump" type="button" aria-label="Jump">&uarr;</button>
+      <button id="btn-restart" type="button" aria-label="Restart">R</button>
+      <button id="btn-next" type="button" aria-label="Next level">N</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

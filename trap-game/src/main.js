@@ -1,5 +1,6 @@
 import { Game } from "./game.js";
 import { loadLevel, loadSettings } from "./levelLoader.js";
+import "./styles.css";
 
 const canvas = document.getElementById("game");
 const settings = await loadSettings();
@@ -30,7 +31,8 @@ const game = new Game({
   onFinalRestart: async activeGame => {
     currentLevelIndex = startLevelIndex;
     await loadCurrentLevel(activeGame);
-  }
+  },
+  isFinalLevel: () => currentLevelIndex >= settings.levels.length - 1
 });
 
 await loadCurrentLevel(game);

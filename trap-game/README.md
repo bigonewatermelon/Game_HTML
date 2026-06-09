@@ -1,12 +1,13 @@
 # TRAP
 
-This version keeps the original game logic but splits the single HTML file into modules and data files.
+This project uses Vite for development and produces one portable HTML file for sharing.
 
-## Project Layout
+## Development Layout
 
 ```text
 index.html
-styles.css
+vite.config.js
+package.json
 src/
   main.js
   game.js
@@ -14,16 +15,47 @@ src/
   input.js
   collision.js
   levelLoader.js
-levels/
-  settings.json
-  level-01.json
+  styles.css
+  levels/
+    settings.json
+    level-01.json
 ```
+
+During development, keep editing separate files under `src/` and `src/levels/`.
+
+## Commands
+
+Install once:
+
+```bash
+npm install
+```
+
+Run the development server:
+
+```bash
+npm run dev
+```
+
+Build production output:
+
+```bash
+npm run build
+```
+
+After building, use this file for easy sharing:
+
+```text
+dist/trap-game-standalone.html
+```
+
+That standalone HTML includes the bundled JavaScript, CSS, and JSON level data. It can be opened directly without a local server.
 
 ## Add A New Level
 
-1. Copy `levels/level-01.json` to `levels/level-02.json`.
+1. Copy `src/levels/level-01.json` to `src/levels/level-02.json`.
 2. Edit the map data in `level-02.json`.
-3. Add the new id to `levels/settings.json`.
+3. Add the new id to `src/levels/settings.json`.
 
 Example:
 
@@ -36,5 +68,3 @@ Example:
   ]
 }
 ```
-
-Run it through a local web server so `fetch()` can load the JSON files.

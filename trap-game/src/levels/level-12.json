@@ -1,0 +1,106 @@
+{
+  "name": "LEVEL 3-3 - HORSE TRICK",
+  "label": "3-3",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "ride the horse",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 560,
+    "y": 368
+  },
+  "exit": {
+    "x": 286,
+    "y": 132,
+    "w": 38,
+    "h": 70
+  },
+  "fakeExit": {
+    "hint": "SPIKES OUT",
+    "instant": true,
+    "spawnSpikesOnTouch": [
+      { "x": 250, "y": 24, "w": 22, "h": 18, "direction": "down" },
+      { "x": 272, "y": 24, "w": 22, "h": 18, "direction": "down" },
+      { "x": 294, "y": 24, "w": 22, "h": 18, "direction": "down" },
+      { "x": 316, "y": 24, "w": 22, "h": 18, "direction": "down" },
+      { "x": 338, "y": 24, "w": 22, "h": 18, "direction": "down" }
+    ]
+  },
+  "grounds": [
+    { "x": 0, "y": 0, "w": 96, "h": 24 },
+    { "x": 148, "y": 0, "w": 102, "h": 24 },
+    { "x": 250, "y": 0, "w": 110, "h": 24 },
+    { "x": 360, "y": 0, "w": 540, "h": 24 },
+    { "x": 0, "y": 390, "w": 96, "h": 24 },
+    { "x": 148, "y": 390, "w": 144, "h": 24 },
+    { "x": 344, "y": 390, "w": 556, "h": 24 }
+  ],
+  "springs": [
+    {
+      "x": 96,
+      "y": 0,
+      "w": 52,
+      "h": 24,
+      "orientation": "ceiling",
+      "bounceDown": 9,
+      "activateHorse": "horse-3-3",
+      "hint": "HORSE"
+    },
+    {
+      "x": 96,
+      "y": 378,
+      "w": 52,
+      "h": 16,
+      "fillToY": 414,
+      "bounce": 26
+    },
+    {
+      "x": 292,
+      "y": 378,
+      "w": 52,
+      "h": 16,
+      "fillToY": 414,
+      "bounce": 25
+    }
+  ],
+  "horses": [
+    {
+      "id": "horse-3-3",
+      "x": -90,
+      "y": 352,
+      "w": 82,
+      "h": 38,
+      "speed": 3.1,
+      "maxX": 780,
+      "lockPlayerMovement": true,
+      "hint": "GET ON",
+      "spawnExit": {
+        "triggerX": 700,
+        "clearFakeExit": true,
+        "hint": "DOOR",
+        "door": {
+          "x": 760,
+          "y": 250,
+          "w": 38,
+          "h": 90
+        }
+      }
+    }
+  ],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

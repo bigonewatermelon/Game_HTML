@@ -1,0 +1,41 @@
+{
+  "name": "LEVEL 2-1 - REVERSE DOOR",
+  "worldWidth": 900,
+  "groundY": 370,
+  "startHint": "Trust Nothing.",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "controls": {
+    "reverseHorizontal": true,
+    "airSpeed": 3.55
+  },
+  "view": {
+    "invertOnJump": true
+  },
+  "playerStart": {
+    "x": 443,
+    "y": 348
+  },
+  "grounds": [
+    { "x": 0, "y": 0, "w": 900, "h": 24 },
+    { "x": 0, "y": 370, "w": 900, "h": 24 },
+    { "x": 180, "y": 292, "w": 110, "h": 14 },
+    { "x": 610, "y": 292, "w": 110, "h": 14 }
+  ],
+  "exitMode": "firstTouchedTrue",
+  "exitCandidates": [
+    { "x": 24, "y": 300, "w": 38, "h": 70 },
+    { "x": 838, "y": 300, "w": 38, "h": 70 }
+  ],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}
