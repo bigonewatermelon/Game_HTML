@@ -1,0 +1,36 @@
+{
+  "name": "LEVEL 7-1 - LASER GATES",
+  "label": "7-1",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": { "width": 900, "height": 420 },
+  "startHint": "Do not trust red light.",
+  "camera": { "mode": "fixed", "x": 0 },
+  "bounds": { "minX": 0, "maxX": 882 },
+  "playerStart": { "x": 46, "y": 368 },
+  "exit": { "x": 808, "y": 320, "w": 38, "h": 70 },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 0, "y": 390, "w": 900, "h": 24 }
+  ],
+  "laserGates": [
+    { "x": 214, "y": 60, "w": 12, "h": 330, "cycle": 112, "activeFrames": 48, "warningFrames": 22, "offset": 10, "hint": "TIME IT" },
+    { "x": 414, "y": 60, "w": 12, "h": 330, "cycle": 104, "activeFrames": 44, "warningFrames": 20, "offset": 58, "hint": "AGAIN" },
+    { "x": 626, "y": 60, "w": 12, "h": 330, "cycle": 96, "activeFrames": 38, "warningFrames": 18, "offset": 20, "hint": "LAST" }
+  ],
+  "windZones": [],
+  "blinkPlatforms": [],
+  "mirrorClones": [],
+  "riftPairs": [],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

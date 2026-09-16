@@ -1,0 +1,38 @@
+{
+  "name": "LEVEL 6-3 - MOVING BAIT",
+  "label": "6-3",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": { "width": 900, "height": 420 },
+  "startHint": "The platform lies.",
+  "camera": { "mode": "fixed", "x": 0 },
+  "bounds": { "minX": 0, "maxX": 882 },
+  "playerStart": { "x": 56, "y": 340 },
+  "exit": { "x": 790, "y": 214, "w": 38, "h": 70 },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 36, "y": 362, "w": 116, "h": 16 },
+    { "x": 296, "y": 318, "w": 96, "h": 14 },
+    { "x": 560, "y": 284, "w": 82, "h": 14 },
+    { "x": 748, "y": 284, "w": 118, "h": 14 }
+  ],
+  "movingPlatforms": [
+    { "x": 176, "y": 362, "w": 78, "h": 12, "awayX": 418, "awaySpeed": 2.8, "returnSpeed": 0.7, "triggered": true, "state": "away", "hint": "GO" },
+    { "x": 666, "y": 284, "w": 70, "h": 12, "awayX": 552, "awaySpeed": 8, "returnSpeed": 0.5, "triggerMode": "sameX", "hint": "WAIT" }
+  ],
+  "spikes": [
+    { "x": 418, "y": 374, "w": 120, "h": 16, "active": true, "triggered": true },
+    { "x": 646, "y": 268, "w": 40, "h": 16, "triggerX": 620, "hint": "UP" }
+  ],
+  "fallingBlocks": [],
+  "fakePlatforms": [
+    { "x": 392, "y": 318, "w": 58, "h": 14, "hint": "NO STEP", "looksNormal": true }
+  ],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "fakeDoors": [],
+  "crusher": null
+}

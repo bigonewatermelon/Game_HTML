@@ -1,0 +1,50 @@
+{
+  "name": "LAST WHISPER",
+  "label": "Last Whisper",
+  "worldWidth": 900,
+  "groundY": 370,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "Last Whisper",
+  "noDeath": true,
+  "background": {
+    "type": "lastWhisper",
+    "sunSpeed": 0.24,
+    "cloudSpeed": 0.5,
+    "clouds": [
+      { "y": 78, "scale": 1.05, "speed": 0.42, "offset": 0 },
+      { "y": 128, "scale": 0.76, "speed": 0.62, "offset": 260 },
+      { "y": 54, "scale": 0.58, "speed": 0.78, "offset": 520 },
+      { "y": 166, "scale": 0.92, "speed": 0.36, "offset": 680 }
+    ]
+  },
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 90,
+    "y": 348
+  },
+  "exit": null,
+  "grounds": [
+    { "x": 0, "y": 370, "w": 900, "h": 44 }
+  ],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

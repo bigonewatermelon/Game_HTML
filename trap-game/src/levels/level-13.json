@@ -1,0 +1,134 @@
+{
+  "name": "LEVEL 4-1 - LOW CEILING",
+  "label": "4-1",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "watch the ceiling",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 38,
+    "y": 368
+  },
+  "exit": {
+    "x": 760,
+    "y": 320,
+    "w": 38,
+    "h": 70
+  },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 220, "h": 24 },
+    { "x": 268, "y": 36, "w": 162, "h": 24 },
+    { "x": 478, "y": 36, "w": 422, "h": 24 },
+    { "x": 0, "y": 390, "w": 220, "h": 24 },
+    { "x": 268, "y": 390, "w": 162, "h": 24 },
+    { "x": 704, "y": 390, "w": 196, "h": 24 }
+  ],
+  "spikes": [
+    {
+      "x": 220,
+      "y": 374,
+      "w": 48,
+      "h": 16,
+      "triggerX": 214,
+      "hint": "UP"
+    },
+    {
+      "x": 430,
+      "y": 374,
+      "w": 48,
+      "h": 16,
+      "triggerX": 424,
+      "hint": "UP"
+    },
+    {
+      "x": 610,
+      "y": 60,
+      "w": 88,
+      "h": 16,
+      "active": true,
+      "triggered": true,
+      "direction": "down"
+    }
+  ],
+  "fallingBlocks": [
+    {
+      "x": 222,
+      "startY": 38,
+      "w": 44,
+      "h": 22,
+      "triggerX": 196,
+      "landY": 368,
+      "hiddenAsCeiling": true,
+      "hint": "BLOCK"
+    },
+    {
+      "x": 432,
+      "startY": 38,
+      "w": 44,
+      "h": 22,
+      "triggerX": 406,
+      "landY": 368,
+      "hiddenAsCeiling": true,
+      "hint": "BLOCK"
+    }
+  ],
+  "springs": [],
+  "buttons": [],
+  "horses": [
+    {
+      "id": "bait-horse-4-1",
+      "x": -100,
+      "y": 390,
+      "w": 88,
+      "h": 34,
+      "speed": 3.4,
+      "maxX": 610,
+      "lockPlayerMovement": true,
+      "ceilingSlamAtX": 610,
+      "ceilingClimbSpeed": 3,
+      "ceilingSpikeX": 610,
+      "ceilingSpikeY": 60,
+      "ceilingSpikeW": 88,
+      "ceilingSpikeH": 16,
+      "successEmoji": "😊",
+      "hint": "RIDE",
+      "fallbackHint": "WAIT",
+      "fallbackPlatform": {
+        "x": -100,
+        "y": 374,
+        "w": 82,
+        "h": 12,
+        "awayX": 746,
+        "awaySpeed": 3.2,
+        "returnSpeed": 0.8,
+        "triggered": true,
+        "state": "away"
+      }
+    }
+  ],
+  "fakePlatforms": [
+    {
+      "x": 478,
+      "y": 390,
+      "w": 226,
+      "h": 24,
+      "hint": "NO FLOOR",
+      "looksNormal": true,
+      "breakWhenPlayerReachesX": 430,
+      "activateHorseOnBreak": "bait-horse-4-1"
+    }
+  ],
+  "fakeDoors": [],
+  "crusher": null
+}

@@ -1,0 +1,124 @@
+{
+  "name": "LEVEL 5-2 - EVERY STEP FIGHTS",
+  "label": "5-2",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "Bug is your friend.",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 92,
+    "y": 204
+  },
+  "exit": {
+    "x": 772,
+    "y": 320,
+    "w": 38,
+    "h": 70
+  },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 586, "y": 390, "w": 314, "h": 24 },
+    { "x": 76, "y": 226, "w": 74, "h": 14 }
+  ],
+  "spikes": [
+    {
+      "x": 8,
+      "y": 162,
+      "w": 26,
+      "h": 78,
+      "active": true,
+      "triggered": true,
+      "direction": "right"
+    }
+  ],
+  "trapFloors": [
+    {
+      "x": 218,
+      "y": 270,
+      "w": 66,
+      "h": 14,
+      "triggerX": 226,
+      "triggerEndX": 276,
+      "standHeight": 72,
+      "standFrames": 48,
+      "pushSpeed": 13,
+      "knockFrames": 28,
+      "knockDamping": 0.94,
+      "knockVy": 9,
+      "waveFrames": 30,
+      "waveStrength": 1.25,
+      "hint": "BACK"
+    },
+    {
+      "x": 360,
+      "y": 314,
+      "w": 66,
+      "h": 14,
+      "triggerX": 368,
+      "triggerEndX": 418,
+      "standHeight": 78,
+      "standFrames": 50,
+      "pushSpeed": 15,
+      "knockFrames": 30,
+      "knockDamping": 0.945,
+      "knockVy": 10,
+      "waveFrames": 32,
+      "waveStrength": 1.35,
+      "hint": "BACK"
+    },
+    {
+      "x": 510,
+      "y": 350,
+      "w": 64,
+      "h": 14,
+      "triggerX": 518,
+      "triggerEndX": 566,
+      "standHeight": 82,
+      "standFrames": 54,
+      "pushSpeed": 17,
+      "knockFrames": 34,
+      "knockDamping": 0.95,
+      "knockVy": 11,
+      "waveFrames": 34,
+      "waveStrength": 1.55,
+      "hint": "BACK"
+    },
+    {
+      "x": 672,
+      "y": 390,
+      "w": 66,
+      "h": 24,
+      "triggerX": 682,
+      "triggerEndX": 720,
+      "standHeight": 86,
+      "standFrames": 58,
+      "pushSpeed": 44,
+      "knockFrames": 48,
+      "knockDamping": 0.965,
+      "knockVy": 28,
+      "waveFrames": 44,
+      "waveStrength": 3.8,
+      "hint": "BACK"
+    }
+  ],
+  "fallingBlocks": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

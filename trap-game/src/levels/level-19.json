@@ -1,0 +1,93 @@
+{
+  "name": "LEVEL 5-4 - PING PONG BUG",
+  "label": "5-4",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "Get thinner.",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 324,
+    "y": 250
+  },
+  "exit": {
+    "x": 488,
+    "y": 320,
+    "w": 38,
+    "h": 70
+  },
+  "grounds": [
+    { "x": 0, "y": 272, "w": 486, "h": 16 },
+    { "x": 504, "y": 272, "w": 396, "h": 16 }
+  ],
+  "spikes": [],
+  "trapFloors": [
+    {
+      "x": 226,
+      "y": 188,
+      "w": 82,
+      "h": 14,
+      "triggerMode": "land",
+      "standHeight": 82,
+      "standFrames": 44,
+      "pushSpeed": 16,
+      "knockDirection": "right",
+      "repeat": true,
+      "knockFrames": 32,
+      "knockDamping": 0.94,
+      "knockVy": 9,
+      "waveFrames": 30,
+      "waveStrength": 1.5,
+      "resizePlayerOnHit": {
+        "subW": 4,
+        "addH": 5,
+        "minW": 7,
+        "maxH": 42
+      },
+      "hint": "SLAP"
+    },
+    {
+      "x": 568,
+      "y": 188,
+      "w": 82,
+      "h": 14,
+      "triggerMode": "land",
+      "standHeight": 82,
+      "standFrames": 44,
+      "pushSpeed": 16,
+      "knockDirection": "left",
+      "repeat": true,
+      "knockFrames": 32,
+      "knockDamping": 0.94,
+      "knockVy": 9,
+      "waveFrames": 30,
+      "waveStrength": 1.5,
+      "resizePlayerOnHit": {
+        "subW": 4,
+        "addH": 5,
+        "minW": 7,
+        "maxH": 42
+      },
+      "hint": "SLAP"
+    }
+  ],
+  "fallingBlocks": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

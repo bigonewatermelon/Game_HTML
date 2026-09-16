@@ -1,0 +1,63 @@
+{
+  "name": "LEVEL 5-3 - TRUST THE HIT",
+  "label": "5-3",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": {
+    "width": 900,
+    "height": 420
+  },
+  "startHint": "Bug is your way out.",
+  "camera": {
+    "mode": "fixed",
+    "x": 0
+  },
+  "bounds": {
+    "minX": 0,
+    "maxX": 882
+  },
+  "playerStart": {
+    "x": 246,
+    "y": 248
+  },
+  "exit": {
+    "x": 624,
+    "y": 205,
+    "w": 38,
+    "h": 70
+  },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 220, "y": 390, "w": 120, "h": 24 }
+  ],
+  "spikes": [],
+  "trapFloors": [
+    {
+      "x": 132,
+      "y": 390,
+      "w": 44,
+      "h": 24,
+      "triggerX": 184,
+      "triggerEndX": 218,
+      "standHeight": 92,
+      "standFrames": 58,
+      "pushSpeed": 20,
+      "knockDirection": "right",
+      "knockFrames": 40,
+      "knockDamping": 0.955,
+      "knockVy": 20,
+      "waveFrames": 40,
+      "waveStrength": 2.3,
+      "hint": "FLY"
+    }
+  ],
+  "fallingBlocks": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakePlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

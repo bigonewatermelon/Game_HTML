@@ -1,0 +1,187 @@
+{
+    "name":  "LEVEL 7-5 - RIFT TEST",
+    "label":  "7-5",
+    "worldWidth":  900,
+    "groundY":  390,
+    "canvas":  {
+                   "width":  900,
+                   "height":  420
+               },
+    "startHint":  "Space is also a trap.",
+    "camera":  {
+                   "mode":  "fixed",
+                   "x":  0
+               },
+    "bounds":  {
+                   "minX":  0,
+                   "maxX":  882
+               },
+    "playerStart":  {
+                        "x":  50,
+                        "y":  368
+                    },
+    "exit":  {
+                 "x":  808,
+                 "y":  94,
+                 "w":  38,
+                 "h":  70
+             },
+    "grounds":  [
+                    {
+                        "x":  0,
+                        "y":  36,
+                        "w":  900,
+                        "h":  24
+                    },
+                    {
+                        "x":  0,
+                        "y":  390,
+                        "w":  180,
+                        "h":  24
+                    },
+                    {
+                        "x":  318,
+                        "y":  332,
+                        "w":  110,
+                        "h":  16
+                    },
+                    {
+                        "x":  548,
+                        "y":  258,
+                        "w":  112,
+                        "h":  16
+                    },
+                    {
+                        "x":  742,
+                        "y":  164,
+                        "w":  128,
+                        "h":  16
+                    }
+                ],
+    "riftPairs":  [
+                      {
+                          "from":  {
+                                       "x":  156,
+                                       "y":  320,
+                                       "w":  34,
+                                       "h":  58
+                                   },
+                          "to":  {
+                                     "x":  326,
+                                     "y":  308
+                                 },
+                          "toPortal":  {
+                                           "x":  302,
+                                           "y":  276,
+                                           "w":  34,
+                                           "h":  58
+                                       },
+                          "exitVx":  2.8,
+                          "exitVy":  -5,
+                          "cooldownFrames":  46,
+                          "hint":  "RIFT"
+                      },
+                      {
+                          "from":  {
+                                       "x":  638,
+                                       "y":  198,
+                                       "w":  34,
+                                       "h":  58
+                                   },
+                          "to":  {
+                                     "x":  754,
+                                     "y":  140
+                                 },
+                          "toPortal":  {
+                                           "x":  730,
+                                           "y":  106,
+                                           "w":  34,
+                                           "h":  58
+                                       },
+                          "exitVx":  1.5,
+                          "exitVy":  -4,
+                          "cooldownFrames":  46,
+                          "hint":  "AGAIN"
+                      }
+                  ],
+    "windZones":  [
+                      {
+                          "x":  428,
+                          "y":  252,
+                          "w":  118,
+                          "h":  84,
+                          "forceX":  0.8,
+                          "forceY":  -0.55,
+                          "hint":  "PUSH",
+                          "liftSpeed":  -2.8,
+                          "driftScale":  2.6,
+                          "liftScale":  2.4
+                      }
+                  ],
+    "blinkPlatforms":  [
+                           {
+                               "x":  476,
+                               "y":  300,
+                               "w":  62,
+                               "h":  12,
+                               "cycle":  96,
+                               "solidFrames":  44,
+                               "offset":  30
+                           }
+                       ],
+    "laserGates":  [
+                       {
+                           "x":  684,
+                           "y":  60,
+                           "w":  10,
+                           "h":  198,
+                           "cycle":  96,
+                           "activeFrames":  36,
+                           "warningFrames":  18,
+                           "offset":  52,
+                           "hint":  "WATCH"
+                       }
+                   ],
+    "mirrorClones":  [
+                         {
+                             "triggerX":  520,
+                             "mirrorMin":  500,
+                             "mirrorMax":  900,
+                             "delay":  34,
+                             "w":  18,
+                             "h":  22,
+                             "hint":  "LAST SELF"
+                         }
+                     ],
+    "spikes":  [
+
+               ],
+    "fallingBlocks":  [
+
+                      ],
+    "fakePlatforms":  [
+
+                      ],
+    "trapFloors":  [
+
+                   ],
+    "springs":  [
+
+                ],
+    "buttons":  [
+
+                ],
+    "horses":  [
+
+               ],
+    "ghosts":  [
+
+               ],
+    "movingPlatforms":  [
+
+                        ],
+    "fakeDoors":  [
+
+                  ],
+    "crusher":  null
+}

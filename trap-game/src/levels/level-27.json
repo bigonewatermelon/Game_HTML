@@ -1,0 +1,134 @@
+{
+    "name":  "LEVEL 7-2 - WIND TUNNEL",
+    "label":  "7-2",
+    "worldWidth":  900,
+    "groundY":  390,
+    "canvas":  {
+                   "width":  900,
+                   "height":  420
+               },
+    "startHint":  "The air has hands.",
+    "camera":  {
+                   "mode":  "fixed",
+                   "x":  0
+               },
+    "bounds":  {
+                   "minX":  0,
+                   "maxX":  882
+               },
+    "playerStart":  {
+                        "x":  58,
+                        "y":  338
+                    },
+    "exit":  {
+                 "x":  792,
+                 "y":  186,
+                 "w":  38,
+                 "h":  70
+             },
+    "grounds":  [
+                    {
+                        "x":  0,
+                        "y":  36,
+                        "w":  900,
+                        "h":  24
+                    },
+                    {
+                        "x":  36,
+                        "y":  360,
+                        "w":  150,
+                        "h":  18
+                    },
+                    {
+                        "x":  358,
+                        "y":  306,
+                        "w":  118,
+                        "h":  16
+                    },
+                    {
+                        "x":  700,
+                        "y":  256,
+                        "w":  160,
+                        "h":  16
+                    }
+                ],
+    "windZones":  [
+                      {
+                          "x":  186,
+                          "y":  258,
+                          "w":  174,
+                          "h":  108,
+                          "forceX":  0.95,
+                          "forceY":  -0.85,
+                          "hint":  "FLOAT",
+                          "liftSpeed":  -3.6,
+                          "driftScale":  3.1,
+                          "liftScale":  2.8
+                      },
+                      {
+                          "x":  476,
+                          "y":  196,
+                          "w":  224,
+                          "h":  116,
+                          "forceX":  0.82,
+                          "forceY":  -0.78,
+                          "hint":  "LEAN",
+                          "liftSpeed":  -3.3,
+                          "driftScale":  3,
+                          "liftScale":  2.7
+                      }
+                  ],
+    "laserGates":  [
+                       {
+                           "x":  528,
+                           "y":  60,
+                           "w":  10,
+                           "h":  224,
+                           "cycle":  88,
+                           "activeFrames":  32,
+                           "warningFrames":  18,
+                           "offset":  36,
+                           "hint":  "LOW"
+                       }
+                   ],
+    "blinkPlatforms":  [
+
+                       ],
+    "mirrorClones":  [
+
+                     ],
+    "riftPairs":  [
+
+                  ],
+    "spikes":  [
+
+               ],
+    "fallingBlocks":  [
+
+                      ],
+    "fakePlatforms":  [
+
+                      ],
+    "trapFloors":  [
+
+                   ],
+    "springs":  [
+
+                ],
+    "buttons":  [
+
+                ],
+    "horses":  [
+
+               ],
+    "ghosts":  [
+
+               ],
+    "movingPlatforms":  [
+
+                        ],
+    "fakeDoors":  [
+
+                  ],
+    "crusher":  null
+}

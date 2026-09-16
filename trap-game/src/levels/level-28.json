@@ -1,0 +1,40 @@
+{
+  "name": "LEVEL 7-3 - BLINK FLOOR",
+  "label": "7-3",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": { "width": 900, "height": 420 },
+  "startHint": "White is temporary.",
+  "camera": { "mode": "fixed", "x": 0 },
+  "bounds": { "minX": 0, "maxX": 882 },
+  "playerStart": { "x": 52, "y": 328 },
+  "exit": { "x": 804, "y": 210, "w": 38, "h": 70 },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 40, "y": 350, "w": 116, "h": 16 },
+    { "x": 744, "y": 280, "w": 120, "h": 16 }
+  ],
+  "blinkPlatforms": [
+    { "x": 210, "y": 340, "w": 82, "h": 14, "cycle": 116, "solidFrames": 58, "offset": 0 },
+    { "x": 350, "y": 310, "w": 82, "h": 14, "cycle": 108, "solidFrames": 50, "offset": 48 },
+    { "x": 492, "y": 280, "w": 82, "h": 14, "cycle": 100, "solidFrames": 46, "offset": 10 },
+    { "x": 626, "y": 250, "w": 78, "h": 14, "cycle": 92, "solidFrames": 42, "offset": 54 }
+  ],
+  "laserGates": [
+    { "x": 432, "y": 60, "w": 10, "h": 250, "cycle": 126, "activeFrames": 42, "warningFrames": 20, "offset": 70, "hint": "PAUSE" }
+  ],
+  "windZones": [],
+  "mirrorClones": [],
+  "riftPairs": [],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

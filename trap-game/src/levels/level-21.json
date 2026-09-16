@@ -1,0 +1,37 @@
+{
+  "name": "LEVEL 6-1 - CLASSIC CEILING",
+  "label": "6-1",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": { "width": 900, "height": 420 },
+  "startHint": "Old tricks. New timing.",
+  "camera": { "mode": "fixed", "x": 0 },
+  "bounds": { "minX": 0, "maxX": 882 },
+  "playerStart": { "x": 44, "y": 368 },
+  "exit": { "x": 792, "y": 320, "w": 38, "h": 70 },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 0, "y": 390, "w": 216, "h": 24 },
+    { "x": 286, "y": 390, "w": 138, "h": 24 },
+    { "x": 492, "y": 390, "w": 138, "h": 24 },
+    { "x": 698, "y": 390, "w": 202, "h": 24 }
+  ],
+  "spikes": [
+    { "x": 640, "y": 374, "w": 52, "h": 16, "triggerX": 608, "hint": "UP" }
+  ],
+  "fallingBlocks": [
+    { "x": 186, "startY": 38, "w": 44, "h": 22, "triggerX": 156, "landY": 368, "hiddenAsCeiling": true, "hint": "BLOCK" },
+    { "x": 424, "startY": 38, "w": 44, "h": 22, "triggerX": 388, "landY": 368, "hiddenAsCeiling": true, "hint": "AGAIN" }
+  ],
+  "fakePlatforms": [
+    { "x": 630, "y": 390, "w": 68, "h": 24, "hint": "FAKE", "looksNormal": true }
+  ],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

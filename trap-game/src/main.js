@@ -5,7 +5,9 @@ import "./styles.css";
 const canvas = document.getElementById("game");
 const settings = await loadSettings();
 
-const startLevelIndex = Math.max(0, settings.levels.indexOf(settings.startLevel));
+const urlLevel = new URLSearchParams(window.location.search).get("level");
+const startLevelId = settings.levels.includes(urlLevel) ? urlLevel : settings.startLevel;
+const startLevelIndex = Math.max(0, settings.levels.indexOf(startLevelId));
 let currentLevelIndex = startLevelIndex;
 
 async function loadCurrentLevel(game) {

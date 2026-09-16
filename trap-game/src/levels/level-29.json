@@ -1,0 +1,37 @@
+{
+  "name": "LEVEL 7-4 - MIRROR BODY",
+  "label": "7-4",
+  "worldWidth": 900,
+  "groundY": 390,
+  "canvas": { "width": 900, "height": 420 },
+  "startHint": "You are the enemy.",
+  "camera": { "mode": "fixed", "x": 0 },
+  "bounds": { "minX": 0, "maxX": 882 },
+  "playerStart": { "x": 46, "y": 368 },
+  "exit": { "x": 806, "y": 320, "w": 38, "h": 70 },
+  "grounds": [
+    { "x": 0, "y": 36, "w": 900, "h": 24 },
+    { "x": 0, "y": 390, "w": 900, "h": 24 },
+    { "x": 386, "y": 312, "w": 128, "h": 14 }
+  ],
+  "mirrorClones": [
+    { "triggerX": 118, "mirrorMin": 0, "mirrorMax": 900, "delay": 28, "w": 18, "h": 22, "hint": "MIRROR" }
+  ],
+  "laserGates": [
+    { "x": 446, "y": 60, "w": 10, "h": 252, "cycle": 110, "activeFrames": 42, "warningFrames": 20, "offset": 20, "hint": "CENTER" }
+  ],
+  "windZones": [],
+  "blinkPlatforms": [],
+  "riftPairs": [],
+  "spikes": [],
+  "fallingBlocks": [],
+  "fakePlatforms": [],
+  "trapFloors": [],
+  "springs": [],
+  "buttons": [],
+  "horses": [],
+  "ghosts": [],
+  "movingPlatforms": [],
+  "fakeDoors": [],
+  "crusher": null
+}

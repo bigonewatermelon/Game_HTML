@@ -52,6 +52,7 @@ export class Game {
       vy: 0,
       facing: 1,
       mountedHorseId: null,
+      knockback: null,
       grounded: false,
       trail: []
     };
@@ -66,11 +67,13 @@ export class Game {
     this.keys = this.keys || {};
     this.dead = false;
     this.win = false;
+    this.noDeath = Boolean(this.level.noDeath);
     this.finalWin = false;
     this.viewFlippedByJump = false;
     this.viewZoom = 1;
     this.exitAnimation = null;
     this.exitLockFailed = false;
+    this.throwWaves = [];
     this.trapCount = 0;
     this.camera = { x: 0 };
     const decisionDoorMode = this.level.exitMode === "firstTouchedFake" ||
@@ -98,6 +101,12 @@ export class Game {
       ...b
     }));
     this.fakePlatforms = clone(this.level.fakePlatforms || []).map(fp => ({ alive: true, flash: 0, ...fp }));
+    this.trapFloors = clone(this.level.trapFloors || []).map(floor => ({
+      state: "idle",
+      frame: 0,
+      triggered: false,
+      ...floor
+    }));
     this.movingPlatforms = clone(this.level.movingPlatforms || []).map(platform => ({
       baseX: platform.x,
       baseY: platform.y,
@@ -111,6 +120,42 @@ export class Game {
       ridden: false,
       exitSpawned: false,
       ...horse
+    }));
+    this.ghosts = clone(this.level.ghosts || []).map(ghost => ({
+      active: true,
+      watched: false,
+      ...ghost
+    }));
+    this.laserGates = clone(this.level.laserGates || []).map(laser => ({
+      frame: laser.offset || 0,
+      active: false,
+      warning: false,
+      counted: false,
+      ...laser
+    }));
+    this.windZones = clone(this.level.windZones || []).map(zone => ({
+      touched: false,
+      ...zone
+    }));
+    this.blinkPlatforms = clone(this.level.blinkPlatforms || []).map(platform => ({
+      frame: platform.offset || 0,
+      solid: true,
+      ...platform
+    }));
+    this.mirrorClones = clone(this.level.mirrorClones || []).map(cloneConfig => ({
+      active: false,
+      history: [],
+      x: cloneConfig.x || 0,
+      y: cloneConfig.y || 0,
+      w: cloneConfig.w || this.player.w,
+      h: cloneConfig.h || this.player.h,
+      counted: false,
+      ...cloneConfig
+    }));
+    this.riftPairs = clone(this.level.riftPairs || []).map(rift => ({
+      cooldown: 0,
+      touched: false,
+      ...rift
     }));
     this.buttons = clone(this.level.buttons || []).map(button => ({ pressed: false, ...button }));
     this.buttonStates = {};
@@ -351,14 +396,25 @@ export class Game {
 
     const leftPressed = this.keys.a || this.keys.ArrowLeft;
     const rightPressed = this.keys.d || this.keys.ArrowRight;
+    const gazeLocked = this.keys.s || this.keys.S || this.keys.ArrowDown;
     const phase = this.getCurrentPhase();
     const reverseHorizontal = this.level.controls?.reverseHorizontal ?? phase === 2;
     const moveSpeed = this.player.grounded ? 4.5 : (this.level.controls?.airSpeed || 4.1);
 
-    if (rightPressed) this.player.facing = 1;
-    if (leftPressed) this.player.facing = -1;
+    this.player.gazeLocked = Boolean(gazeLocked);
+    if (!this.player.gazeLocked) {
+      if (rightPressed) this.player.facing = 1;
+      if (leftPressed) this.player.facing = -1;
+    }
 
-    if (this.player.mountedHorseId) this.player.vx = 0;
+    if (this.player.knockback?.frames > 0) {
+      this.player.vx = this.player.knockback.vx;
+      this.player.knockback.vx *= this.player.knockback.damping || 0.9;
+      this.player.knockback.frames--;
+      if (this.player.knockback.frames <= 0) {
+        this.player.knockback = null;
+      }
+    } else if (this.player.mountedHorseId) this.player.vx = 0;
     else if (rightPressed) this.player.vx = reverseHorizontal ? -moveSpeed : moveSpeed;
     else if (leftPressed) this.player.vx = reverseHorizontal ? moveSpeed : -moveSpeed;
     else this.player.vx = 0;
@@ -377,8 +433,12 @@ export class Game {
     if (this.player.trail.length > 8) this.player.trail.shift();
 
     this.updateCollapseTrap();
+    this.updateThrowWaves();
+    this.updateWindZones();
     this.updateGroundCollision();
+    this.updateTrapFloors();
     this.updateGroundTouchTraps();
+    this.updateBlinkPlatforms();
     this.updateInvisibleWallCollision();
     this.updateSpikes();
     this.updateFallingBlocks();
@@ -390,6 +450,10 @@ export class Game {
     this.updateFakeDoors();
     this.updateDecisionDoors();
     this.updateDart();
+    this.updateGhosts();
+    this.updateLaserGates();
+    this.updateMirrorClones();
+    this.updateRiftPairs();
     this.updateSqueezeWalls();
     this.updateCrusher();
 
@@ -397,10 +461,20 @@ export class Game {
       this.viewFlippedByJump = false;
     }
 
+    if (this.noDeath && this.dead) this.dead = false;
     if (this.dead) return;
 
     this.clampPlayerToLevelBounds();
-    if (this.player.y > this.canvas.height + 60) this.dead = true;
+    if (this.player.y > this.canvas.height + 60) {
+      if (this.noDeath) {
+        this.player.x = this.level.playerStart.x;
+        this.player.y = this.level.playerStart.y;
+        this.player.vx = 0;
+        this.player.vy = 0;
+      } else {
+        this.dead = true;
+      }
+    }
     if (this.level.exit && rectOverlap(this.player, this.level.exit)) this.handleExitTouch(this.level.exit);
 
     if (this.level.camera?.mode === "fixed") {
@@ -424,6 +498,12 @@ export class Game {
     }
     this.trapCount++;
     this.showHint(trap.hint);
+  }
+
+  updateThrowWaves() {
+    this.throwWaves = this.throwWaves
+      .map(wave => ({ ...wave, frame: wave.frame + 1 }))
+      .filter(wave => wave.frame < wave.duration);
   }
 
   clampPlayerToLevelBounds() {
@@ -505,6 +585,225 @@ export class Game {
     }
   }
 
+  updateTrapFloors() {
+    for (const floor of this.trapFloors) {
+      const base = { x: floor.x, y: floor.y, w: floor.w, h: floor.h };
+      const playerCenterX = this.player.x + this.player.w / 2;
+      const sameX = playerCenterX >= (floor.triggerX ?? floor.x) &&
+        playerCenterX <= (floor.triggerEndX ?? floor.x + floor.w);
+      const landedOnFloor =
+        this.player.prevY + this.player.h <= floor.y &&
+        this.player.y + this.player.h >= floor.y &&
+        this.player.x + this.player.w > floor.x &&
+        this.player.x < floor.x + floor.w &&
+        this.player.vy >= 0;
+      const shouldTrigger = floor.triggerMode === "land" ? landedOnFloor : sameX;
+
+      if (!floor.triggered && shouldTrigger) {
+        floor.triggered = true;
+        floor.state = "standing";
+        floor.frame = floor.standFrames || 42;
+        floor.knocked = false;
+        floor.pendingLandingHit = floor.triggerMode === "land";
+        this.trapCount++;
+        if (floor.hint) {
+          this.showHint(floor.hint);
+        }
+      }
+
+      if (floor.state === "standing") {
+        floor.frame--;
+        const standHeight = floor.standHeight || 78;
+        const direction = floor.knockDirection === "right" ? 1 : -1;
+        const upright = {
+          x: floor.x,
+          y: floor.y - standHeight,
+          w: floor.h,
+          h: standHeight
+        };
+        const slapSweep = {
+          x: direction > 0 ? floor.x : floor.x - standHeight,
+          y: floor.y - standHeight,
+          w: floor.w + standHeight,
+          h: standHeight + floor.h
+        };
+        const shouldKnockPlayer =
+          floor.pendingLandingHit ||
+          rectOverlap(this.player, upright) ||
+          rectOverlap(this.player, slapSweep);
+
+        if (!floor.knocked && shouldKnockPlayer) {
+          if (floor.resizePlayerOnHit) {
+            const previousCenterX = this.player.x + this.player.w / 2;
+            const previousBottom = this.player.y + this.player.h;
+            this.player.w = Math.max(floor.resizePlayerOnHit.minW || 8, this.player.w - (floor.resizePlayerOnHit.subW || 3));
+            this.player.h = Math.min(floor.resizePlayerOnHit.maxH || 42, this.player.h + (floor.resizePlayerOnHit.addH || 5));
+            this.player.x = previousCenterX - this.player.w / 2;
+            this.player.y = previousBottom - this.player.h;
+          }
+          this.player.knockback = {
+            vx: direction * (floor.pushSpeed || 9),
+            frames: floor.knockFrames || 26,
+            damping: floor.knockDamping || 0.91
+          };
+          this.player.vx = this.player.knockback.vx;
+          this.player.vy = -(floor.knockVy || 6);
+          this.throwWaves.push({
+            x: upright.x,
+            y: floor.y - standHeight / 2,
+            frame: 0,
+            duration: floor.waveFrames || 30,
+            direction,
+            strength: floor.waveStrength || 1
+          });
+          floor.knocked = true;
+          floor.pendingLandingHit = false;
+        }
+
+        if (floor.frame <= 0) {
+          floor.state = floor.repeat ? "idle" : "normal";
+          if (floor.repeat) {
+            floor.triggered = false;
+            floor.knocked = false;
+            floor.pendingLandingHit = false;
+          }
+        }
+      }
+
+      this.resolveSolidCollision(base);
+    }
+  }
+
+
+  updateWindZones() {
+    for (const zone of this.windZones || []) {
+      const margin = zone.margin ?? 10;
+      const influence = {
+        x: zone.x - margin,
+        y: zone.y - margin,
+        w: zone.w + margin * 2,
+        h: zone.h + margin * 2
+      };
+      if (!rectOverlap(this.player, influence)) continue;
+
+      const forceX = Number(zone.forceX || 0);
+      const forceY = Number(zone.forceY || 0);
+      const driftScale = Number(zone.driftScale ?? 2.8);
+      const liftScale = Number(zone.liftScale ?? 2.6);
+
+      this.player.x += forceX * driftScale;
+      this.player.y += forceY * liftScale;
+      this.player.vx += forceX;
+
+      if (forceY < 0) {
+        const liftSpeed = Number(zone.liftSpeed ?? -2.8);
+        this.player.vy = Math.min(this.player.vy + forceY, liftSpeed);
+        this.player.grounded = false;
+      } else {
+        this.player.vy += forceY;
+      }
+
+      if (!zone.touched) {
+        zone.touched = true;
+        this.trapCount++;
+        if (zone.hint) this.showHint(zone.hint);
+      }
+    }
+  }
+
+  updateBlinkPlatforms() {
+    for (const platform of this.blinkPlatforms || []) {
+      platform.frame++;
+      const cycle = platform.cycle || 120;
+      const solidFrames = platform.solidFrames || Math.floor(cycle / 2);
+      platform.solid = platform.frame % cycle < solidFrames;
+      if (platform.solid) {
+        this.resolveSolidCollision(platform);
+      }
+    }
+  }
+
+  updateLaserGates() {
+    for (const laser of this.laserGates || []) {
+      laser.frame++;
+      const cycle = laser.cycle || 120;
+      const activeFrames = laser.activeFrames || 52;
+      const warningFrames = laser.warningFrames || 18;
+      const phase = laser.frame % cycle;
+      laser.active = phase < activeFrames;
+      laser.warning = phase >= cycle - warningFrames;
+
+      if ((laser.active || laser.warning) && !laser.counted) {
+        laser.counted = true;
+        this.trapCount++;
+        if (laser.hint) this.showHint(laser.hint);
+      }
+      if (phase === activeFrames + 1) {
+        laser.counted = false;
+      }
+      if (laser.active && rectOverlap(this.player, laser)) {
+        this.dead = true;
+      }
+    }
+  }
+
+  updateMirrorClones() {
+    const playerCenter = {
+      x: this.player.x + this.player.w / 2,
+      y: this.player.y + this.player.h / 2
+    };
+
+    for (const mirror of this.mirrorClones || []) {
+      mirror.history.push(playerCenter);
+      const delay = mirror.delay || 34;
+      if (mirror.history.length > delay + 4) mirror.history.shift();
+
+      if (!mirror.active && this.player.x >= (mirror.triggerX ?? -Infinity)) {
+        mirror.active = true;
+        if (!mirror.counted) {
+          mirror.counted = true;
+          this.trapCount++;
+          if (mirror.hint) this.showHint(mirror.hint);
+        }
+      }
+      if (!mirror.active) continue;
+
+      const source = mirror.history[0] || playerCenter;
+      const mirrorMin = mirror.mirrorMin ?? 0;
+      const mirrorMax = mirror.mirrorMax ?? this.level.worldWidth;
+      const mirrorTop = mirror.mirrorTop ?? 0;
+      const mirrorBottom = mirror.mirrorBottom ?? this.canvas.height;
+      const centerX = mirror.mode === "vertical" ? source.x : mirrorMin + mirrorMax - source.x;
+      const centerY = mirror.mode === "vertical" ? mirrorTop + mirrorBottom - source.y : source.y;
+      mirror.x = centerX - mirror.w / 2;
+      mirror.y = (mirror.fixedY ?? (centerY - mirror.h / 2));
+
+      if (rectOverlap(this.player, mirror)) {
+        this.dead = true;
+      }
+    }
+  }
+
+  updateRiftPairs() {
+    for (const rift of this.riftPairs || []) {
+      rift.cooldown = Math.max(0, (rift.cooldown || 0) - 1);
+      if (rift.cooldown > 0 || !rift.from || !rift.to || !rectOverlap(this.player, rift.from)) continue;
+
+      this.player.x = rift.to.x;
+      this.player.y = rift.to.y;
+      this.player.prevX = this.player.x;
+      this.player.prevY = this.player.y;
+      this.player.vx = rift.exitVx ?? this.player.vx;
+      this.player.vy = rift.exitVy ?? this.player.vy;
+      rift.cooldown = rift.cooldownFrames || 40;
+      if (!rift.touched) {
+        rift.touched = true;
+        this.trapCount++;
+        if (rift.hint) this.showHint(rift.hint);
+      }
+    }
+  }
+
   updateSpikes() {
     for (const s of this.spikes) {
       if (!s.triggered && this.player.x + this.player.w > s.triggerX - 60 && this.player.x < s.triggerX + 60) {
@@ -513,7 +812,10 @@ export class Game {
         this.trapCount++;
         this.showHint(s.hint);
       }
-      if (s.active && rectOverlap(this.player, { x: s.x + 4, y: s.y, w: s.w - 8, h: s.h })) {
+      const hitbox = s.direction === "left" || s.direction === "right"
+        ? { x: s.x, y: s.y + 4, w: s.w, h: s.h - 8 }
+        : { x: s.x + 4, y: s.y, w: s.w - 8, h: s.h };
+      if (s.active && rectOverlap(this.player, hitbox)) {
         this.dead = true;
       }
     }
@@ -555,17 +857,37 @@ export class Game {
   updateFakePlatforms() {
     for (const fp of this.fakePlatforms) {
       if (!fp.alive) continue;
+
+      if (
+        fp.breakWhenPlayerReachesX != null &&
+        this.player.x + this.player.w >= fp.breakWhenPlayerReachesX
+      ) {
+        this.breakFakePlatform(fp);
+        continue;
+      }
+
       if (landOn(this.player, fp)) {
         this.player.y = fp.y - this.player.h;
         this.player.vy = 0;
         this.player.grounded = true;
         fp.flash++;
         if (fp.flash > 6) {
-          fp.alive = false;
-          this.trapCount++;
-          this.showHint(fp.hint);
+          this.breakFakePlatform(fp);
         }
       }
+    }
+  }
+
+  breakFakePlatform(fp) {
+    if (!fp.alive) return;
+
+    fp.alive = false;
+    this.trapCount++;
+    if (fp.activateHorseOnBreak) {
+      this.activateHorse(fp.activateHorseOnBreak);
+    }
+    if (fp.hint) {
+      this.showHint(fp.hint);
     }
   }
 
@@ -693,6 +1015,38 @@ export class Game {
     for (const horse of this.horses) {
       if (!horse.active) continue;
 
+      if (horse.ceilingClimbing) {
+        const previousY = horse.y;
+        const targetY = horse.ceilingSpikeY ?? 60;
+        const climbSpeed = horse.ceilingClimbSpeed || 4.2;
+        horse.y = Math.max(targetY, horse.y - climbSpeed);
+        const dy = horse.y - previousY;
+
+        if (horse.ceilingPassenger) {
+          this.player.mountedHorseId = horse.id;
+          this.player.x = horse.x + horse.w / 2 - this.player.w / 2;
+          this.player.y = horse.y - this.player.h;
+          this.player.vx = 0;
+          this.player.vy = 0;
+          this.player.grounded = true;
+        }
+
+        if (!horse.ceilingPassenger && Math.abs(dy) > 0 && rectOverlap(this.player, horse)) {
+          this.player.y += dy;
+        }
+
+        if (horse.y <= targetY) {
+          horse.ceilingClimbing = false;
+          horse.emoji = horse.successEmoji || ":)";
+          if (horse.ceilingPassenger) {
+            this.player.mountedHorseId = null;
+            this.player.y = targetY + (horse.ceilingSpikeH || 16) - 2;
+            this.dead = true;
+          }
+        }
+        continue;
+      }
+
       const previousX = horse.x;
       horse.x += horse.speed || 3;
       if (horse.maxX != null && horse.x > horse.maxX) {
@@ -726,6 +1080,34 @@ export class Game {
         }
       } else if (this.player.mountedHorseId === horse.id) {
         this.player.mountedHorseId = null;
+      }
+
+      if (
+        horse.ceilingSlamAtX != null &&
+        !horse.ceilingSlammed &&
+        horse.x >= horse.ceilingSlamAtX
+      ) {
+        horse.ceilingSlammed = true;
+        horse.x = horse.ceilingSlamAtX;
+        const playerIsOnHorse = this.player.mountedHorseId === horse.id || standingOnHorse;
+        if (this.player.mountedHorseId === horse.id) {
+          this.player.mountedHorseId = null;
+        }
+
+        horse.ceilingClimbing = true;
+        horse.ceilingPassenger = playerIsOnHorse;
+        if (playerIsOnHorse) {
+          this.player.vx = 0;
+          this.player.vy = 0;
+          horse.emoji = horse.successEmoji || ":)";
+        } else if (horse.fallbackPlatform) {
+          this.spawnMovingPlatform(horse.fallbackPlatform);
+          if (horse.fallbackHint) {
+            this.showHint(horse.fallbackHint);
+          }
+        }
+        horse.emoji = "";
+        continue;
       }
 
       if (
@@ -989,6 +1371,44 @@ export class Game {
     }
   }
 
+  updateGhosts() {
+    for (const ghost of this.ghosts) {
+      if (!ghost.active) continue;
+
+      const playerCenterX = this.player.x + this.player.w / 2;
+      const playerCenterY = this.player.y + this.player.h / 2;
+      const ghostCenterX = ghost.x + ghost.w / 2;
+      const ghostCenterY = ghost.y + ghost.h / 2;
+      const ghostIsRight = ghostCenterX >= playerCenterX;
+      const playerFacesGhost = this.player.facing > 0 ? ghostIsRight : !ghostIsRight;
+      const verticalRange = ghost.watchHeight ?? 170;
+      const watched = this.player.gazeLocked &&
+        playerFacesGhost &&
+        Math.abs(ghostCenterY - playerCenterY) <= verticalRange;
+
+      ghost.watched = watched;
+      if (watched) continue;
+
+      const dx = playerCenterX - ghostCenterX;
+      const dy = playerCenterY - ghostCenterY;
+      const distance = Math.hypot(dx, dy) || 1;
+      const speed = ghost.speed || 5.8;
+      ghost.x += (dx / distance) * speed;
+      ghost.y += (dy / distance) * speed * (ghost.floatYFactor ?? 0.55);
+
+      const scytheRange = ghost.scytheRange || 34;
+      const attackBox = {
+        x: ghost.x - scytheRange,
+        y: ghost.y - 8,
+        w: ghost.w + scytheRange * 2,
+        h: ghost.h + 16
+      };
+      if (rectOverlap(this.player, attackBox)) {
+        this.dead = true;
+      }
+    }
+  }
+
   updateSqueezeWalls() {
     if (!this.squeezeWalls?.active) return;
 
@@ -1212,14 +1632,23 @@ export class Game {
   draw() {
     this.renderer.draw({
       player: this.player,
+      background: this.level.background,
       camera: this.camera,
+      throwWaves: this.throwWaves,
       groundSegs: this.groundSegs,
       spikes: this.spikes,
       fallingBlocks: this.fallingBlocks,
       fakePlatforms: this.fakePlatforms,
+      trapFloors: this.trapFloors,
+      blinkPlatforms: this.blinkPlatforms,
       movingPlatforms: this.movingPlatforms,
       springs: this.springs,
       horses: this.horses,
+      ghosts: this.ghosts,
+      laserGates: this.laserGates,
+      windZones: this.windZones,
+      mirrorClones: this.mirrorClones,
+      riftPairs: this.riftPairs,
       buttons: this.buttons,
       fakeDoors: this.fakeDoors,
       decisionDoors: this.decisionDoors,
